@@ -25,7 +25,7 @@ function unwrap<T>({ data, error }: { data: T; error: { code?: string; message: 
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const need = (ok: boolean, message: string) => { if (!ok) throw new Fail(400, message); };
-const BENEFICIARY = 'id, full_name, country_code, currency_code, account_reference, is_favorite';
+const BENEFICIARY = 'id, full_name, country_code, currency_code, account_reference, is_favorite, payout_method';
 const TRANSACTION = 'id, reference, type, amount, fee_amount, currency_code, status, is_simulated, beneficiary_id, created_at';
 
 Deno.serve(async (req) => {
@@ -56,7 +56,8 @@ Deno.serve(async (req) => {
         need(name.length >= 2 && name.length <= 120, 'Nom invalide');
         need(/^[A-Z]{2}$/.test(body.countryCode), 'Pays invalide (2 lettres)');
         need(['EUR', 'USD', 'MAD', 'XOF'].includes(body.currencyCode), 'Devise invalide');
-        return reply(201, unwrap(await admin.from('beneficiaries').insert({ user_id: uid, full_name: name, country_code: body.countryCode, currency_code: body.currencyCode }).select(BENEFICIARY).single()));
+        need(['orange_money', 'wave', 'bank'].includes(body.payoutMethod ?? 'bank'), 'Mode de réception invalide');
+        return reply(201, unwrap(await admin.from('beneficiaries').insert({ user_id: uid, full_name: name, country_code: body.countryCode, currency_code: body.currencyCode, payout_method: body.payoutMethod ?? 'bank' }).select(BENEFICIARY).single()));
       }
       case 'POST /wallet/transfers/quote': {
         need(UUID.test(body.beneficiaryId) && UUID.test(body.corridorId), 'Sélection invalide');

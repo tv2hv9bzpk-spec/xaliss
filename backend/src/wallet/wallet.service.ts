@@ -4,7 +4,7 @@ import { unwrap } from '../common/db-error';
 import { SupabaseService } from '../supabase/supabase.module';
 import { CreateBeneficiaryDto, CreateQuoteDto } from './dto/wallet.dto';
 
-const BENEFICIARY = 'id, full_name, country_code, currency_code, account_reference, is_favorite';
+const BENEFICIARY = 'id, full_name, country_code, currency_code, account_reference, is_favorite, payout_method';
 const TRANSACTION = 'id, reference, type, amount, fee_amount, currency_code, status, is_simulated, beneficiary_id, created_at';
 
 @Injectable()
@@ -43,6 +43,7 @@ export class WalletService {
       country_code: dto.countryCode,
       currency_code: dto.currencyCode,
       account_reference: dto.accountReference ?? null,
+      payout_method: dto.payoutMethod ?? 'bank',
     }).select(BENEFICIARY).single());
   }
 

@@ -30,7 +30,9 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
 }
 
 export type Wallet = { id: string; currency_code: string; status: string; wallet_balances: { balance: number } | { balance: number }[] | null };
-export type Beneficiary = { id: string; full_name: string; country_code: string; currency_code: string };
+export type Beneficiary = { id: string; full_name: string; country_code: string; currency_code: string; payout_method: PayoutMethod | null };
+export type PayoutMethod = 'orange_money' | 'wave' | 'bank';
+export const METHODS: Record<PayoutMethod, string> = { orange_money: 'Orange Money', wave: 'Wave', bank: 'Compte bancaire' };
 export type Corridor = { id: string; source_currency: string; destination_currency: string; destination_country: string };
 export type Quote = { id: string; source_amount: number; fee_amount: number; exchange_rate: number; destination_amount: number; source_currency: string; destination_currency: string; expires_at: string };
 export type Transaction = { id: string; reference: string; type: string; amount: number; fee_amount: number; currency_code: string; status: string; is_simulated: boolean; created_at: string };

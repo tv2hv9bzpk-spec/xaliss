@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { api, Beneficiary, Corridor, Quote, supabase, Transaction, Wallet } from './api';
+import { api, Beneficiary, Corridor, METHODS, PayoutMethod, Quote, supabase, Transaction, Wallet } from './api';
 import { Button, c, Card, ErrorText, Field, Muted, Title, useLoad } from './ui';
 
 const balanceOf = (w: Wallet) => (Array.isArray(w.wallet_balances) ? w.wallet_balances[0] : w.wallet_balances)?.balance ?? 0;
@@ -40,7 +40,7 @@ export function Transfer() {
   const [amount, setAmount] = useState('');
   const [quote, setQuote] = useState<Quote>();
   const [done, setDone] = useState<Transaction>();
-  const [form, setForm] = useState({ fullName: '', countryCode: '', currencyCode: '' });
+  const [form, setForm] = useState({ fullName: '', countryCode: '', currencyCode: '', payoutMethod: 'orange_money' as PayoutMethod });
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -62,7 +62,7 @@ export function Transfer() {
       <Muted>Vous envoyez {quote.source_amount} {quote.source_currency} + {quote.fee_amount} de frais</Muted>
       <Muted>Taux : {quote.exchange_rate}</Muted>
       <Text style={big}>{quote.destination_amount} {quote.destination_currency}</Text>
-      <Muted>pour {ben?.full_name} · expire à {new Date(quote.expires_at).toLocaleTimeString('fr-FR')}</Muted>
+      <Muted>pour {ben?.full_name} via {METHODS[ben?.payout_method ?? 'bank']} (simulé) · expire à {new Date(quote.expires_at).toLocaleTimeString('fr-FR')}</Muted>
     </Card>
     <ErrorText>{error}</ErrorText>
     {/* La clé dérive du devis : un nouvel essai ne peut pas débiter deux fois. */}
@@ -76,15 +76,18 @@ export function Transfer() {
     <Title>Envoyer</Title>
     <ErrorText>{error ?? bens.error ?? cors.error}</ErrorText>
     <Muted>1. Bénéficiaire</Muted>
-    {bens.data?.map(b => <Button ghost key={b.id} selected={ben?.id === b.id} label={`${b.full_name} · ${b.country_code} · ${b.currency_code}`}
+    {bens.data?.map(b => <Button ghost key={b.id} selected={ben?.id === b.id} label={`${b.full_name} · ${METHODS[b.payout_method ?? 'bank']} · ${b.country_code} · ${b.currency_code}`}
       onPress={() => { setBen(b); setCorridor(undefined); }} />)}
     <Card>
       <Field label="Nom du nouveau bénéficiaire" value={form.fullName} autoCapitalize="words" onChangeText={v => setForm({ ...form, fullName: v })} />
       <Field label="Pays (code à 2 lettres, ex. SN)" value={form.countryCode} maxLength={2} onChangeText={v => setForm({ ...form, countryCode: v.toUpperCase() })} />
       <Field label="Devise (EUR, USD, MAD, XOF)" value={form.currencyCode} maxLength={3} onChangeText={v => setForm({ ...form, currencyCode: v.toUpperCase() })} />
-      <Button ghost label="Ajouter" busy={busy} onPress={() => run(async () => {
+      <Muted>Réception (simulation, sans lien avec ces services)</Muted>
+      {(Object.keys(METHODS) as PayoutMethod[]).map(m => <Button ghost key={m} label={METHODS[m]} selected={form.payoutMethod === m}
+        onPress={() => setForm({ ...form, payoutMethod: m })} />)}
+      <Button label="Ajouter" busy={busy} onPress={() => run(async () => {
         await api('/wallet/beneficiaries', { method: 'POST', body: form });
-        setForm({ fullName: '', countryCode: '', currencyCode: '' });
+        setForm({ fullName: '', countryCode: '', currencyCode: '', payoutMethod: 'orange_money' });
         await bens.reload();
       })} />
     </Card>

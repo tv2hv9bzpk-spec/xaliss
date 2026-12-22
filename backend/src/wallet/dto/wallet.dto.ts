@@ -16,4 +16,5 @@ export class CreateBeneficiaryDto {
   @ApiProperty({ example: 'SN' }) @Matches(/^[A-Z]{2}$/) countryCode!: string;
   @ApiProperty({ example: 'XOF' }) @IsIn(['EUR', 'USD', 'MAD', 'XOF']) currencyCode!: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @Length(3, 64) accountReference?: string;
+  @ApiPropertyOptional() @IsOptional() @IsIn(['orange_money', 'wave', 'bank']) payoutMethod?: string;
 }
